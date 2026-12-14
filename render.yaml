@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: mail-checker-berrichi-ayadi
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DNS_TIMEOUT
+        value: "3.0"
+      - key: MAX_BULK_EMAILS
+        value: "200"
+      - key: FLASK_DEBUG
+        value: "false"

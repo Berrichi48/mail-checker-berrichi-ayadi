@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mail Checker — Vérification d'adresses email</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="20" height="16" x="2" y="4" rx="3" />
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">Mail Checker</span>
+          <span class="brand-sub">Module Python Avancé • 2026/2027</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="group-pill">Fatima BERRICHI &amp; Salma AYADI</span>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Basculer le thème clair/sombre" title="Changer de thème">
+          <svg id="themeIconSun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="hero">
+      <div class="hero-badge">Analyse DNS, MX, Syntaxe &amp; Réputation en temps réel</div>
+      <h1>Vérifiez la fiabilité de vos <span class="gradient-text">adresses email</span></h1>
+      <p class="hero-subtitle">
+        Contrôle instantané de syntaxe, existence du domaine, enregistrements MX, détection des boîtes jetables et adresses génériques avec score de qualité.
+      </p>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Modes de vérification">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="single" id="tab-single">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        Vérification simple
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="bulk" id="tab-bulk">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        Vérification en masse
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="history" id="tab-history">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+        Historique <span id="historyCount" class="tab-badge">0</span>
+      </button>
+    </nav>
+
+    <!-- PANEL 1 : SINGLE CHECK -->
+    <section id="panel-single" class="tab-panel active" role="tabpanel">
+      <div class="card search-card">
+        <form id="singleForm" class="single-form" novalidate>
+          <div class="input-wrapper">
+            <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect width="20" height="16" x="2" y="4" rx="2"/>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+            <input
+              type="email"
+              id="emailInput"
+              name="email"
+              placeholder="Entrez une adresse email (ex : prenom.nom@gmail.com)"
+              autocomplete="email"
+              required
+            />
+          </div>
+          <button type="submit" id="verifyBtn" class="btn btn-primary">
+            <span class="btn-label">Vérifier</span>
+            <span class="spinner hidden" aria-hidden="true"></span>
+          </button>
+        </form>
+
+        <div class="quick-examples">
+          <span class="examples-label">Exemples rapides :</span>
+          <button type="button" class="chip-example" data-email="fatima.berrichi@gmail.com">Valide (gmail)</button>
+          <button type="button" class="chip-example" data-email="contact@gmail.com">Rôle (contact@)</button>
+          <button type="button" class="chip-example" data-email="demo@yopmail.com">Jetable (yopmail)</button>
+          <button type="button" class="chip-example" data-email="user@domaine-inexistant-2026.xyz">Domaine inconnu</button>
+          <button type="button" class="chip-example" data-email="adresse@@invalide">Syntaxe invalide</button>
+        </div>
+
+        <div id="singleError" class="alert alert-error hidden" role="alert"></div>
+      </div>
+
+      <!-- SINGLE RESULT -->
+      <div id="singleResult" class="result-container hidden">
+        <div class="card result-header-card">
+          <div class="score-ring-wrap">
+            <svg class="score-ring" viewBox="0 0 120 120">
+              <circle class="score-ring-bg" cx="60" cy="60" r="52" />
+              <circle id="scoreRingProgress" class="score-ring-fg" cx="60" cy="60" r="52" />
+            </svg>
+            <div class="score-ring-text">
+              <span id="resultScore" class="score-number">0%</span>
+              <span class="score-caption">Qualité</span>
+            </div>
+          </div>
+
+          <div class="result-summary">
+            <div class="result-top-row">
+              <h2 id="resultEmail" class="mono"></h2>
+              <span id="resultStatusBadge" class="status-badge"></span>
+            </div>
+            <p id="resultSummaryText" class="result-desc"></p>
+            <div id="suggestionBox" class="suggestion-banner hidden">
+              <span>Vouliez-vous dire :</span>
+              <button type="button" id="suggestionBtn" class="suggestion-link"></button>
+            </div>
+            <div class="result-meta-actions">
+              <button type="button" id="exportSingleBtn" class="btn btn-secondary btn-sm">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                Exporter en CSV
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="checks-grid">
+          <div class="card check-card" id="cardSyntax">
+            <div class="check-head">
+              <span class="check-title">Syntaxe (Regex)</span>
+              <span id="badgeSyntax" class="mini-badge"></span>
+            </div>
+            <p id="descSyntax" class="check-detail"></p>
+          </div>
+
+          <div class="card check-card" id="cardDomain">
+            <div class="check-head">
+              <span class="check-title">Existence Domaine</span>
+              <span id="badgeDomain" class="mini-badge"></span>
+            </div>
+            <p id="descDomain" class="check-detail"></p>
+          </div>
+
+          <div class="card check-card" id="cardMx">
+            <div class="check-head">
+              <span class="check-title">Serveurs MX</span>
+              <span id="badgeMx" class="mini-badge"></span>
+            </div>
+            <p id="descMx" class="check-detail"></p>
+          </div>
+
+          <div class="card check-card" id="cardDisposable">
+            <div class="check-head">
+              <span class="check-title">Email Jetable</span>
+              <span id="badgeDisposable" class="mini-badge"></span>
+            </div>
+            <p id="descDisposable" class="check-detail"></p>
+          </div>
+
+          <div class="card check-card" id="cardRole">
+            <div class="check-head">
+              <span class="check-title">Email de Rôle</span>
+              <span id="badgeRole" class="mini-badge"></span>
+            </div>
+            <p id="descRole" class="check-detail"></p>
+          </div>
+        </div>
+
+        <div class="card details-card">
+          <div class="details-cols">
+            <div>
+              <h3>Rapport d'analyse</h3>
+              <ul id="reasonsList" class="reasons-list"></ul>
+            </div>
+            <div>
+              <h3>Enregistrements MX détectés</h3>
+              <div id="mxList" class="mx-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2 : BULK CHECK -->
+    <section id="panel-bulk" class="tab-panel" role="tabpanel">
+      <div class="card bulk-card">
+        <div class="bulk-header">
+          <div>
+            <h2>Vérification en masse</h2>
+            <p class="muted">Collez une liste d'emails (un par ligne, ou séparés par virgule / point-virgule) ou importez un fichier <code>.txt</code> / <code>.csv</code>.</p>
+          </div>
+          <label class="btn btn-secondary btn-sm file-upload-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            Importer fichier
+            <input type="file" id="bulkFileInput" accept=".txt,.csv" hidden />
+          </label>
+        </div>
+
+        <textarea
+          id="bulkTextarea"
+          rows="7"
+          placeholder="fatima.berrichi@gmail.com&#10;salma.ayadi@outlook.com&#10;contact@gmail.com&#10;test@mailinator.com&#10;invalide@@exemple"
+        ></textarea>
+
+        <div class="bulk-actions">
+          <div class="bulk-actions-left">
+            <button type="button" id="bulkVerifyBtn" class="btn btn-primary">
+              <span class="btn-label">Lancer l'analyse</span>
+              <span class="spinner hidden" aria-hidden="true"></span>
+            </button>
+            <button type="button" id="bulkDemoBtn" class="btn btn-ghost">Charger un jeu de test</button>
+            <button type="button" id="bulkClearBtn" class="btn btn-ghost">Effacer</button>
+          </div>
+          <span class="muted small-note">Limite : 200 adresses par lot</span>
+        </div>
+
+        <div id="bulkError" class="alert alert-error hidden" role="alert"></div>
+      </div>
+
+      <div id="bulkResultsSection" class="hidden">
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <span class="kpi-label">Total analysé</span>
+            <strong id="kpiTotal" class="kpi-value">0</strong>
+          </div>
+          <div class="card kpi-card kpi-green">
+            <span class="kpi-label">Valides</span>
+            <strong id="kpiValid" class="kpi-value">0</strong>
+          </div>
+          <div class="card kpi-card kpi-orange">
+            <span class="kpi-label">Risqués</span>
+            <strong id="kpiRisky" class="kpi-value">0</strong>
+          </div>
+          <div class="card kpi-card kpi-red">
+            <span class="kpi-label">Invalides</span>
+            <strong id="kpiInvalid" class="kpi-value">0</strong>
+          </div>
+        </div>
+
+        <div class="card table-card">
+          <div class="table-toolbar">
+            <div class="filter-group" id="bulkFilters">
+              <button type="button" class="filter-chip active" data-filter="all">Tous</button>
+              <button type="button" class="filter-chip" data-filter="Valide">Valides</button>
+              <button type="button" class="filter-chip" data-filter="Risqué">Risqués</button>
+              <button type="button" class="filter-chip" data-filter="Invalide">Invalides</button>
+            </div>
+            <button type="button" id="exportBulkBtn" class="btn btn-primary btn-sm">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              Exporter CSV
+            </button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th>Adresse Email</th>
+                  <th>Statut</th>
+                  <th>Score</th>
+                  <th>Syntaxe</th>
+                  <th>Domaine</th>
+                  <th>MX</th>
+                  <th>Jetable</th>
+                  <th>Rôle</th>
+                </tr>
+              </thead>
+              <tbody id="bulkTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 3 : HISTORY -->
+    <section id="panel-history" class="tab-panel" role="tabpanel">
+      <div class="card table-card">
+        <div class="table-toolbar">
+          <div>
+            <h2>Historique des vérifications</h2>
+            <p class="muted">Sauvegardé localement dans votre navigateur. Cliquez sur une ligne pour consulter le détail.</p>
+          </div>
+          <div class="history-actions">
+            <button type="button" id="exportHistoryBtn" class="btn btn-secondary btn-sm">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              Exporter CSV
+            </button>
+            <button type="button" id="clearHistoryBtn" class="btn btn-danger-ghost btn-sm">Vider</button>
+          </div>
+        </div>
+
+        <div id="historyEmpty" class="empty-state">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <p>Aucune vérification effectuée pour le moment.</p>
+        </div>
+
+        <div id="historyTableWrap" class="table-responsive hidden">
+          <table class="results-table clickable-rows">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Adresse Email</th>
+                <th>Statut</th>
+                <th>Score</th>
+                <th>MX</th>
+                <th>Attributs</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Mail Checker — Projet Python Avancé (Flask, DNS/MX, Dark Mode)</span>
+      <span>Fatima BERRICHI &amp; Salma AYADI • 2026/2027</span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
