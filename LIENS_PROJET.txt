@@ -1,3 +1,11 @@
-Lien GitHub : [À REMPLIR]
-Lien application déployée : [À REMPLIR]
-Plateforme cloud : [À REMPLIR]
+NOM DU PROJET : Mail Checker
+BINÔME : Fatima BERRICHI & Salma AYADI
+MODULE : Python Avancé - 2026/2027
+
+LIEN GITHUB :
+https://github.com/Berrichi48/mail-checker-berrichi-ayadi
+
+LIEN PUBLIC (EN LIGNE) :
+https://fatima48.pythonanywhere.com
+
+PLATEFORME DE DÉPLOIEMENT : PythonAnywhere (Gratuit)
